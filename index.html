@@ -1,1591 +1,529 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hotel Management System</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --primary: #1a365d;
-      --secondary: #2d5a8c;
-      --accent: #f59e0b;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --gray-light: #f9fafb;
-      --gray-dark: #6b7280;
-      --border: #e5e7eb;
-      --text: #1f2937;
-    }
-
-    html, body {
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-    }
-
-    body {
-      background: var(--gray-light);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    .container {
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 280px;
-      background: var(--primary);
-      color: white;
-      padding: 2rem 0;
-      overflow-y: auto;
-      border-right: 1px solid var(--border);
-      position: relative;
-    }
-
-    .logo {
-      padding: 0 1.5rem 2rem;
-      font-size: 1.5rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .sidebar-nav {
-      list-style: none;
-    }
-
-    .nav-item {
-      border-left: 4px solid transparent;
-      transition: all 0.2s;
-    }
-
-    .nav-item a {
-      display: block;
-      padding: 1rem 1.5rem;
-      color: white;
-      text-decoration: none;
-      font-size: 0.95rem;
-      transition: background 0.2s;
-    }
-
-    .nav-item a:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .nav-item.active {
-      border-left-color: var(--accent);
-    }
-
-    .nav-item.active a {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .nav-section {
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .nav-section-title {
-      padding: 0.5rem 1.5rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.6);
-      letter-spacing: 0.05em;
-    }
-
-    .user-info {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 1.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(0, 0, 0, 0.2);
-    }
-
-    .user-name {
-      font-size: 0.9rem;
-      font-weight: 500;
-      margin-bottom: 0.25rem;
-    }
-
-    .user-role {
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.7);
-      text-transform: capitalize;
-      margin-bottom: 1rem;
-    }
-
-    .logout-btn {
-      width: 100%;
-      padding: 0.5rem;
-      background: var(--danger);
-      color: white;
-      border: none;
-      border-radius: 0.375rem;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .logout-btn:hover {
-      background: #dc2626;
-    }
-
-    /* Main Content */
-    .main-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .header {
-      background: white;
-      border-bottom: 1px solid var(--border);
-      padding: 1.5rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .page-title {
-      font-size: 1.875rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 2rem;
-    }
-
-    /* Forms */
-    .form-group {
-      margin-bottom: 1.5rem;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-weight: 500;
-      color: var(--text);
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 0.375rem;
-      font-size: 0.95rem;
-      font-family: inherit;
-      transition: border-color 0.2s;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--secondary);
-      box-shadow: 0 0 0 3px rgba(45, 90, 140, 0.1);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 100px;
-    }
-
-    /* Buttons */
-    .btn {
-      padding: 0.75rem 1.5rem;
-      border: none;
-      border-radius: 0.375rem;
-      font-size: 0.95rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .btn-primary {
-      background: var(--secondary);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--gray-light);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: white;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: white;
-    }
-
-    .btn-danger:hover {
-      background: #dc2626;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: white;
-    }
-
-    .btn-success:hover {
-      background: #059669;
-    }
-
-    .btn-small {
-      padding: 0.5rem 1rem;
-      font-size: 0.85rem;
-    }
-
-    /* Cards */
-    .card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      padding: 2rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card-title {
-      font-size: 1.5rem;
-      font-weight: 600;
-    }
-
-    /* Tables */
-    .table-responsive {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.95rem;
-    }
-
-    th {
-      background: var(--gray-light);
-      padding: 1rem;
-      text-align: left;
-      font-weight: 600;
-      color: var(--text);
-      border-bottom: 1px solid var(--border);
-    }
-
-    td {
-      padding: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    tr:hover {
-      background: var(--gray-light);
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
-
-    .badge-success {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
-    .badge-warning {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge-danger {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .badge-info {
-      background: #dbeafe;
-      color: #1e40af;
-    }
-
-    /* Alerts */
-    .alert {
-      padding: 1rem;
-      border-radius: 0.375rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .alert-success {
-      background: #d1fae5;
-      color: #065f46;
-      border: 1px solid #6ee7b7;
-    }
-
-    .alert-danger {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-    }
-
-    .alert-info {
-      background: #dbeafe;
-      color: #1e40af;
-      border: 1px solid #93c5fd;
-    }
-
-    .alert-close {
-      background: none;
-      border: none;
-      color: inherit;
-      cursor: pointer;
-      font-size: 1.25rem;
-    }
-
-    /* Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal.active {
-      display: flex;
-    }
-
-    .modal-content {
-      background: white;
-      border-radius: 0.5rem;
-      padding: 2rem;
-      max-width: 600px;
-      width: 90%;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-title {
-      font-size: 1.5rem;
-      font-weight: 600;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      cursor: pointer;
-      color: var(--gray-dark);
-    }
-
-    .modal-footer {
-      display: flex;
-      gap: 1rem;
-      justify-content: flex-end;
-      margin-top: 2rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Login Page */
-    .login-container {
-      display: flex;
-      height: 100vh;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-    }
-
-    .login-form {
-      width: 100%;
-      max-width: 400px;
-      margin: auto;
-      background: white;
-      padding: 3rem;
-      border-radius: 0.5rem;
-      box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1);
-    }
-
-    .login-title {
-      font-size: 2rem;
-      font-weight: 600;
-      margin-bottom: 0.5rem;
-      text-align: center;
-    }
-
-    .login-subtitle {
-      text-align: center;
-      color: var(--gray-dark);
-      margin-bottom: 2rem;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-
-    .form-row.full {
-      grid-template-columns: 1fr;
-    }
-
-    /* Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 2rem;
-      margin-bottom: 2rem;
-    }
-
-    .grid-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .stat-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      padding: 1.5rem;
-      text-align: center;
-    }
-
-    .stat-value {
-      font-size: 2.5rem;
-      font-weight: 600;
-      color: var(--secondary);
-      margin: 1rem 0;
-    }
-
-    .stat-label {
-      color: var(--gray-dark);
-      font-size: 0.95rem;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .container {
-        flex-direction: column;
-      }
-
-      .sidebar {
-        width: 100%;
-        padding: 1rem 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: auto;
-      }
-
-      .sidebar-nav {
-        display: none;
-      }
-
-      .user-info {
-        position: static;
-        border: none;
-        background: none;
-        padding: 0;
-      }
-
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-
-      .grid {
-        grid-template-columns: 1fr;
-      }
-
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-
-      table {
-        font-size: 0.85rem;
-      }
-
-      th, td {
-        padding: 0.75rem;
-      }
-    }
-
-    /* Visibility */
-    .hidden {
-      display: none !important;
-    }
-
-    .show-admin {
-      display: none;
-    }
-
-    .show-admin.visible {
-      display: block;
-    }
-
-    .show-staff {
-      display: none;
-    }
-
-    .show-staff.visible {
-      display: block;
-    }
-
-    .show-guest {
-      display: none;
-    }
-
-    .show-guest.visible {
-      display: block;
-    }
-
-    /* Loading Spinner */
-    .spinner {
-      border: 3px solid var(--gray-light);
-      border-top: 3px solid var(--secondary);
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotelHub - Hotel Management System</title>
+<style>
+:root{--pri:#355a8c;--pri2:#27456e;--bg:#f7f9fb;--card:#fff;--text:#1f2937;--mute:#6b7280;--line:#e5e7eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+.hide{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--pri2)}
+.btn.alt{background:#e8edf4;color:var(--pri2)}
+.btn.red{background:#b91c1c;color:#fff}
+.btn.green{background:#15803d}
+.btn.sm{padding:5px 10px;font-size:12px;margin:2px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.login-box{background:#fff;padding:40px;border-radius:12px;width:100%;max-width:420px;box-shadow:0 20px 40px rgba(0,0,0,.08)}
+.login-box h1{text-align:center;font-size:32px}
+.login-box>p{text-align:center;color:var(--mute);margin:6px 0 14px}
+.login-box .btn{width:100%;margin-top:18px;padding:12px}
+.err{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:10px 12px;border-radius:8px;margin-top:14px}
+.demo{background:var(--bg);padding:16px;border-radius:8px;margin-top:22px;line-height:1.9;font-size:13px}
+#app{display:flex;min-height:100vh}
+aside{width:220px;background:#1e3252;color:#fff;padding:18px 10px;flex-shrink:0}
+aside h2{padding:0 10px 18px}
+aside a{display:block;color:#cbd5e1;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+aside a:hover,aside a.on{background:var(--pri);color:#fff}
+main{flex:1;padding:24px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card b.big{display:block;font-size:26px;margin-top:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px;overflow-x:auto}
+.panel h3{margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-size:12px;text-transform:uppercase}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#e5e7eb}
+.Available,.Paid,.Done,.Clean,.Checked-in{background:#dcfce7;color:#166534}
+.Occupied,.Due,.Dirty{background:#fee2e2;color:#991b1b}
+.Reserved,.Booked,.Open{background:#dbeafe;color:#1e40af}
+.Cleaning,.Maintenance{background:#fef3c7;color:#92400e}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.room{border-radius:10px;padding:14px;cursor:pointer;border:2px solid transparent}
+.room:hover{border-color:var(--pri)}
+.room strong{font-size:20px;display:block}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters>*{width:auto;min-width:160px}
+.cal th,.cal td{padding:4px;text-align:center;border:1px solid var(--line);min-width:54px;font-size:12px}
+.cal td.busy{background:#bfdbfe;cursor:pointer}
+.cal td.in{background:#fca5a5;cursor:pointer}
+.cal td.free{cursor:pointer}
+.cal td.free:hover{background:#dcfce7}
+.cal td.off{background:#fde68a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.bar{height:10px;background:var(--pri);border-radius:6px}
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.mbox{background:#fff;border-radius:12px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;right:20px;background:#111827;color:#fff;padding:12px 16px;border-radius:8px;z-index:20;max-width:320px}
+@media(max-width:760px){#app{flex-direction:column}aside{width:100%;display:flex;overflow-x:auto;padding:8px}aside h2{display:none}aside a{white-space:nowrap}main{padding:14px}}
+@media print{body *{visibility:hidden}#modal,#modal *{visibility:visible}#modal{position:absolute;background:#fff}.actions{display:none}}
+</style>
 </head>
 <body>
-  <!-- Login Page -->
-  <div id="loginPage" class="container" style="display: none;">
-    <div class="login-form">
-      <h1 class="login-title">🏨 HotelHub</h1>
-      <p class="login-subtitle">Hotel Management System</p>
-      
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" placeholder="admin@hotel.com" required>
-        </div>
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="••••••" required>
-        </div>
-        <div id="loginError" class="alert alert-danger hidden" style="margin-bottom: 1.5rem;">
-          <span id="loginErrorMsg"></span>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Sign In</button>
-      </form>
 
-      <div style="background: var(--gray-light); padding: 1.5rem; border-radius: 0.375rem; margin-top: 1.5rem;">
-        <p style="font-weight: 600; margin-bottom: 1rem;">Demo Credentials:</p>
-        <p style="font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>Admin:</strong> admin@hotel.com / admin123</p>
-        <p style="font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>Staff:</strong> staff@hotel.com / staff123</p>
-        <p style="font-size: 0.9rem;"><strong>Guest:</strong> guest@hotel.com / guest123</p>
-      </div>
+<div id="login">
+  <form class="login-box" onsubmit="signIn(event)">
+    <h1>🏨 HotelHub</h1>
+    <p>Hotel Management System</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" required>
+    <label for="pass">Password</label>
+    <input id="pass" type="password" required>
+    <div id="loginErr" class="err hide">Wrong email or password.</div>
+    <button class="btn">Sign In</button>
+    <div class="demo">
+      <b>Demo Credentials:</b><br>
+      <b>Admin:</b> admin@hotel.com / admin123<br>
+      <b>Staff:</b> staff@hotel.com / staff123<br>
+      <b>Guest:</b> guest@hotel.com / guest123
     </div>
-  </div>
+  </form>
+</div>
 
-  <!-- Dashboard -->
-  <div id="dashboard" class="container" style="display: none;">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="logo">🏨 HotelHub</div>
-      
-      <ul class="sidebar-nav">
-        <li class="nav-item active" onclick="showPage('dashboard', this)">
-          <a href="#">Dashboard</a>
-        </li>
-        
-        <li class="nav-section show-admin visible nav-item" onclick="showPage('rooms', this)">
-          <a href="#">Rooms</a>
-        </li>
-        
-        <li class="nav-item show-admin show-staff visible" onclick="showPage('bookings', this)">
-          <a href="#">Bookings</a>
-        </li>
+<div id="app" class="hide">
+  <aside id="nav"></aside>
+  <main id="view"></main>
+</div>
+<div id="modal" class="hide"><div class="mbox" id="mbox"></div></div>
+<div id="toast" class="hide"></div>
 
-        <li class="nav-item show-guest visible" onclick="showPage('my-bookings', this)">
-          <a href="#">My Bookings</a>
-        </li>
+<script>
+/* ---------- Data ---------- */
+const KEY = 'hotelhub_v1';
+const DEFAULT_USERS = {
+  'admin@hotel.com': {pass:'admin123', role:'admin', name:'Admin'},
+  'staff@hotel.com': {pass:'staff123', role:'staff', name:'Front Desk'},
+  'guest@hotel.com': {pass:'guest123', role:'guest', name:'Demo Guest'}
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays = (s,n) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); };
+const today = () => iso(new Date());
+const nights = (a,b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5));
+const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
 
-        <li class="nav-item show-guest visible" onclick="showPage('search-rooms', this)">
-          <a href="#">Search Rooms</a>
-        </li>
+function seed(){
+  const t = today(), rooms = [];
+  const types = [['Single',1,1800],['Double',2,2800],['Deluxe',3,4200],['Suite',4,7500]];
+  for (let f=1; f<=3; f++) for (let n=1; n<=6; n++){
+    const [type,cap,rate] = types[[0,0,1,1,2,3][n-1]];
+    rooms.push({no:String(f*100+n), floor:f, type, cap, rate, clean:true, maint:false});
+  }
+  rooms[7].clean = false;
+  rooms[16].maint = true;
+  return {
+    seq:100, tax:12, rooms,
+    guests:[
+      {id:'G1', name:'Demo Guest', email:'guest@hotel.com', phone:'9000000001', idno:'SAMPLE-001'},
+      {id:'G2', name:'Asha Sample', email:'asha@example.com', phone:'9000000002', idno:'SAMPLE-002'},
+      {id:'G3', name:'Ravi Sample', email:'ravi@example.com', phone:'9000000003', idno:'SAMPLE-003'}
+    ],
+    bookings:[
+      {id:'B1', guest:'G2', room:'102', in:addDays(t,-1), out:addDays(t,2), people:1, status:'Checked-in', paid:2000, extras:[]},
+      {id:'B2', guest:'G3', room:'203', in:t, out:addDays(t,3), people:2, status:'Booked', paid:0, extras:[]},
+      {id:'B3', guest:'G1', room:'305', in:addDays(t,2), out:addDays(t,4), people:2, status:'Booked', paid:1000, extras:[]}
+    ],
+    requests:[{id:'S1', room:'102', type:'Room Service', note:'Two teas', status:'Open', date:t}],
+    staff:[
+      {id:'E1', name:'Meena Sample', role:'Receptionist', shift:'Morning'},
+      {id:'E2', name:'Kiran Sample', role:'Housekeeping', shift:'Evening'}
+    ]
+  };
+}
+let db, me = null, page = '';
+try { db = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+if (!db || !db.rooms) db = seed();
+const defaultUsers = () => JSON.parse(JSON.stringify(DEFAULT_USERS));
+if (!db.users) db.users = defaultUsers();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) {} }
+const newId = p => p + (++db.seq);
 
-        <li class="nav-section show-admin visible">
-          <div class="nav-section-title">Administration</div>
-        </li>
+/* ---------- Logic ---------- */
+const room = no => db.rooms.find(r => r.no === no);
+const guest = id => db.guests.find(g => g.id === id) || {name:'Unknown'};
+const booking = id => db.bookings.find(b => b.id === id);
+const active = b => b.status === 'Booked' || b.status === 'Checked-in';
+// A guest who has overstayed still holds the room tonight
+const endOf = b => b.status === 'Checked-in' && b.out <= today() ? addDays(today(),1) : b.out;
+function isFree(no, from, to, skip){
+  return !room(no).maint && !db.bookings.some(b => b.id !== skip && b.room === no && active(b) && b.in < to && endOf(b) > from);
+}
+const inHouse = no => db.bookings.find(b => b.room === no && b.status === 'Checked-in');
+function roomStatus(r){
+  if (r.maint) return 'Maintenance';
+  if (inHouse(r.no)) return 'Occupied';
+  if (!r.clean) return 'Cleaning';
+  const t = today();
+  return db.bookings.some(b => b.room === r.no && b.status === 'Booked' && b.in <= t && b.out > t) ? 'Reserved' : 'Available';
+}
+function bill(b){
+  const n = nights(b.in, b.out), stay = n * b.rate_;
+  const extra = b.extras.reduce((s,x) => s + x.amt, 0);
+  const tax = Math.round((stay + extra) * db.tax / 100);
+  const total = stay + extra + tax;
+  return {n, stay, extra, tax, total, due: total - b.paid};
+}
+// Keep the rate agreed at booking time, even if the room rate changes later
+function fixRates(){ db.bookings.forEach(b => { if (b.rate_ === undefined) b.rate_ = room(b.room).rate; }); }
+fixRates();
 
-        <li class="nav-item show-admin visible" onclick="showPage('users', this)">
-          <a href="#">Users</a>
-        </li>
-      </ul>
+/* ---------- UI helpers ---------- */
+const tag = s => `<span class="tag ${s}">${s}</span>`;
+const btn = (label, call, cls='') => `<button type="button" class="btn sm ${cls}" onclick="${call}">${label}</button>`;
+const table = (heads, rows) => rows.length
+  ? `<table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`
+  : '<p>Nothing here yet.</p>';
+const panel = (title, body) => `<div class="panel"><h3>${title}</h3>${body}</div>`;
+const stat = (label, value) => `<div class="card">${label}<b class="big">${value}</b></div>`;
+const opts = (list, sel) => list.map(o => { const [v,l] = Array.isArray(o) ? o : [o,o]; return `<option value="${esc(v)}" ${v==sel?'selected':''}>${esc(l)}</option>`; }).join('');
+const field = (name, label, value='', type='text', extra='') => `<div><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;
+const select = (name, label, list, sel, extra='') => `<div><label>${label}</label><select name="${name}" ${extra}>${opts(list, sel)}</select></div>`;
+let toastTimer;
+function toast(msg){ $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.add('hide'), 3000); }
+function openModal(html){ $('mbox').innerHTML = html; $('modal').classList.remove('hide'); }
+function closeModal(){ $('modal').classList.add('hide'); }
+function formModal(title, body, onSave){
+  openModal(`<h3>${title}</h3><form id="mform">${body}<div class="actions"><button type="button" class="btn alt" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`);
+  $('mform').onsubmit = e => {
+    e.preventDefault();
+    const error = onSave(Object.fromEntries(new FormData(e.target)));
+    if (error) return toast(error);
+    closeModal(); done('Saved');
+  };
+}
+function done(msg){ fixRates(); save(); render(); toast(msg); }
 
-      <div class="user-info">
-        <div class="user-name" id="userName">User</div>
-        <div class="user-role" id="userRole">guest</div>
-        <button class="logout-btn" onclick="handleLogout()">Logout</button>
-      </div>
-    </aside>
+/* ---------- Login and navigation ---------- */
+const MENU = {
+  admin:['Dashboard','Users','Room Allocation','Rooms','Bookings','Guests','Housekeeping','Services','Billing','Staff','Reports','Settings'],
+  staff:['Dashboard','Room Allocation','Rooms','Bookings','Guests','Housekeeping','Services','Billing'],
+  guest:['Room Catalogue','My Stay','Services','Billing']
+};
+function signIn(e){
+  e.preventDefault();
+  const email = $('email').value.trim().toLowerCase(), u = db.users[email];
+  if (!u || u.pass !== $('pass').value) return $('loginErr').classList.remove('hide');
+  me = {...u, email};
+  if (u.role === 'guest') {
+    let g = db.guests.find(x => x.email === email);
+    if (!g) { g = {id:newId('G'), name:u.name, email, phone:'', idno:''}; db.guests.push(g); save(); }
+    me.gid = g.id;
+  }
+  $('loginErr').classList.add('hide'); $('pass').value = '';
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  go(MENU[u.role][0]);
+}
+function logout(){ me = null; closeModal(); $('app').classList.add('hide'); $('login').classList.remove('hide'); }
+function go(p){ page = p; render(); }
+function render(){
+  $('nav').innerHTML = '<h2>🏨 HotelHub</h2>' + MENU[me.role].map(p => `<a class="${p===page?'on':''}" onclick="go('${p}')">${p}</a>`).join('') + '<a onclick="logout()">Logout</a>';
+  $('view').innerHTML = `<div class="top"><h1>${page}</h1><span>${esc(me.name)} (${me.role}) · ${today()}</span></div><div id="body"></div>`;
+  PAGES[page]();
+}
+const body = html => $('body').innerHTML = html;
+const mine = () => me.role === 'guest' ? db.bookings.filter(b => b.guest === me.gid) : db.bookings;
 
-    <!-- Main Content -->
-    <div class="main-content">
-      <header class="header">
-        <h1 class="page-title" id="pageTitle">Dashboard</h1>
-      </header>
-
-      <div class="content">
-        <!-- Dashboard Page -->
-        <div id="dashboardPage" class="page">
-          <div class="grid grid-2">
-            <div class="stat-card show-admin visible">
-              <div class="stat-label">Total Users</div>
-              <div class="stat-value" id="totalUsers">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Total Rooms</div>
-              <div class="stat-value" id="totalRooms">0</div>
-            </div>
-            <div class="stat-card show-admin show-staff visible">
-              <div class="stat-label">Total Bookings</div>
-              <div class="stat-value" id="totalBookings">0</div>
-            </div>
-            <div class="stat-card show-admin show-staff visible">
-              <div class="stat-label">Confirmed Bookings</div>
-              <div class="stat-value" id="confirmedBookings">0</div>
-            </div>
-            <div class="stat-card show-admin visible">
-              <div class="stat-label">Total Revenue</div>
-              <div class="stat-value" id="totalRevenue">$0</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Rooms Page -->
-        <div id="roomsPage" class="page hidden show-admin visible">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Room Management</h2>
-              <button class="btn btn-primary" onclick="openRoomModal()">Add Room</button>
-            </div>
-            <div class="table-responsive">
-              <table id="roomsTable">
-                <thead>
-                  <tr>
-                    <th>Room #</th>
-                    <th>Type</th>
-                    <th>Capacity</th>
-                    <th>Price/Night</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bookings Page -->
-        <div id="bookingsPage" class="page hidden show-admin show-staff visible">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Bookings</h2>
-              <button class="btn btn-primary" onclick="openBookingModal()">New Booking</button>
-            </div>
-            <div class="table-responsive">
-              <table id="bookingsTable">
-                <thead>
-                  <tr>
-                    <th>Guest</th>
-                    <th>Room</th>
-                    <th>Check-in</th>
-                    <th>Check-out</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- My Bookings Page (Guest) -->
-        <div id="myBookingsPage" class="page hidden show-guest visible">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">My Bookings</h2>
-              <button class="btn btn-primary" onclick="showPage('search-rooms')">Book a Room</button>
-            </div>
-            <div class="table-responsive">
-              <table id="myBookingsTable">
-                <thead>
-                  <tr>
-                    <th>Room</th>
-                    <th>Check-in</th>
-                    <th>Check-out</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Search Rooms Page (Guest) -->
-        <div id="searchRoomsPage" class="page hidden show-guest visible">
-          <div class="card">
-            <h2 class="card-title">Find Available Rooms</h2>
-            <form onsubmit="searchRooms(event)" style="margin-top: 1.5rem;">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="searchCheckIn">Check-in Date</label>
-                  <input type="date" id="searchCheckIn" required>
-                </div>
-                <div class="form-group">
-                  <label for="searchCheckOut">Check-out Date</label>
-                  <input type="date" id="searchCheckOut" required>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="searchType">Room Type</label>
-                <select id="searchType">
-                  <option value="">Any Type</option>
-                  <option value="single">Single</option>
-                  <option value="double">Double</option>
-                  <option value="suite">Suite</option>
-                </select>
-              </div>
-              <button type="submit" class="btn btn-primary">Search Rooms</button>
-            </form>
-
-            <div id="searchResults" style="margin-top: 2rem;"></div>
-          </div>
-        </div>
-
-        <!-- Users Page -->
-        <div id="usersPage" class="page hidden show-admin visible">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">User Management</h2>
-              <button class="btn btn-primary" onclick="openUserModal()">Add User</button>
-            </div>
-            <div class="table-responsive">
-              <table id="usersTable">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Joined</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modals -->
-  <div id="roomModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title">Add Room</h2>
-        <button class="modal-close" onclick="closeModal('roomModal')">&times;</button>
-      </div>
-      <form id="roomForm" onsubmit="saveRoom(event)">
-        <div class="form-group">
-          <label for="roomNumber">Room Number</label>
-          <input type="text" id="roomNumber" name="room_number" placeholder="101" required>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="roomType">Type</label>
-            <select id="roomType" name="type" required>
-              <option value="">Select Type</option>
-              <option value="single">Single</option>
-              <option value="double">Double</option>
-              <option value="suite">Suite</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="roomCapacity">Capacity</label>
-            <input type="number" id="roomCapacity" name="capacity" min="1" placeholder="2" required>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="roomPrice">Price per Night ($)</label>
-            <input type="number" id="roomPrice" name="price_per_night" min="0" step="0.01" placeholder="100" required>
-          </div>
-          <div class="form-group">
-            <label for="roomStatus">Status</label>
-            <select id="roomStatus" name="status">
-              <option value="available">Available</option>
-              <option value="occupied">Occupied</option>
-              <option value="maintenance">Maintenance</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="roomDescription">Description</label>
-          <textarea id="roomDescription" name="description" placeholder="Room details..."></textarea>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('roomModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Room</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="bookingModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title">New Booking</h2>
-        <button class="modal-close" onclick="closeModal('bookingModal')">&times;</button>
-      </div>
-      <form id="bookingForm" onsubmit="saveBooking(event)">
-        <div class="form-group">
-          <label for="bookingRoom">Room</label>
-          <select id="bookingRoom" name="room_id" required></select>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="bookingCheckIn">Check-in</label>
-            <input type="date" id="bookingCheckIn" name="check_in" required>
-          </div>
-          <div class="form-group">
-            <label for="bookingCheckOut">Check-out</label>
-            <input type="date" id="bookingCheckOut" name="check_out" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="bookingRequests">Special Requests</label>
-          <textarea id="bookingRequests" name="special_requests" placeholder="Any special requirements..."></textarea>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('bookingModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary">Create Booking</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="userModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title">Add User</h2>
-        <button class="modal-close" onclick="closeModal('userModal')">&times;</button>
-      </div>
-      <form id="userForm" onsubmit="saveUser(event)">
-        <div class="form-group">
-          <label for="userName">Name</label>
-          <input type="text" id="userName" name="name" placeholder="John Doe" required>
-        </div>
-        <div class="form-group">
-          <label for="userEmail">Email</label>
-          <input type="email" id="userEmail" name="email" placeholder="john@example.com" required>
-        </div>
-        <div class="form-group">
-          <label for="userPassword">Password</label>
-          <input type="password" id="userPassword" name="password" placeholder="••••••" required>
-        </div>
-        <div class="form-group">
-          <label for="userRole">Role</label>
-          <select id="userRole" name="role" required>
-            <option value="">Select Role</option>
-            <option value="admin">Admin</option>
-            <option value="staff">Staff</option>
-            <option value="guest">Guest</option>
-          </select>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('userModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary">Create User</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    // State
-    let currentUser = null;
-    let currentEditId = null;
-    let token = localStorage.getItem('token');
-
-    // Initialize
-    document.addEventListener('DOMContentLoaded', () => {
-      if (token) {
-        loadCurrentUser();
-      } else {
-        showLoginPage();
-      }
-
-      // Set minimum date for date inputs to today
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById('searchCheckIn').min = today;
-      document.getElementById('bookingCheckIn').min = today;
-    });
-
-    // Authentication Functions
-    function showLoginPage() {
-      document.getElementById('loginPage').style.display = 'flex';
-      document.getElementById('dashboard').style.display = 'none';
-    }
-
-    function showDashboard() {
-      document.getElementById('loginPage').style.display = 'none';
-      document.getElementById('dashboard').style.display = 'flex';
-      loadDashboardStats();
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-
-      try {
-        const response = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-
-        const data = await response.json();
-
-        if (!data.success) {
-          showLoginError(data.message);
-          return;
+/* ---------- Bookings and allocation ---------- */
+function bookingForm(preset={}){
+  const isGuest = me.role === 'guest';
+  const old = preset.id ? booking(preset.id) : null;
+  const b = old || {guest: isGuest ? me.gid : '', room:'', in:today(), out:addDays(preset.in || today(),1), people:1, ...preset};
+  const stayed = old && old.status === 'Checked-in';
+  formModal(old ? 'Edit booking / change room' : 'Allocate a room', `
+    ${isGuest ? '' : select('guest','Guest',[['','Select guest'], ...db.guests.map(g=>[g.id,g.name])], b.guest, 'required')}
+    ${isGuest ? '' : '<p style="margin-top:6px">New guest? Add them on the Guests page first.</p>'}
+    <div class="grid2">
+      ${field('in','Check-in',b.in,'date', stayed ? 'readonly' : `required min="${today()}"`)}
+      ${field('out','Check-out',b.out,'date','required')}
+      ${field('people','Number of people',b.people,'number','required min="1" max="4"')}
+      <div><label>Available room</label><select name="room" required></select></div>
+    </div><p id="quote" style="margin-top:12px;font-weight:600"></p>`,
+  v => {
+    if (v.out <= v.in) return 'Check-out must be after check-in';
+    if (!stayed && v.in < today()) return 'Check-in cannot be in the past';
+    const r = room(v.room);
+    if (!r) return 'Select a room';
+    if (+v.people > r.cap) return 'Too many people for this room';
+    if (!isFree(r.no, v.in, v.out, old && old.id)) return 'Room is not free for those dates';
+    const data = {guest: isGuest ? me.gid : v.guest, room:r.no, in:v.in, out:v.out, people:+v.people};
+    if (old) {
+      if (old.room !== r.no) {
+        if (stayed) {
+          if (!r.clean) return 'Clean that room before moving the guest';
+          room(old.room).clean = false;
         }
-
-        token = data.token;
-        localStorage.setItem('token', token);
-        currentUser = data.user;
-
-        updateUIForRole();
-        showDashboard();
-        loadCurrentUser();
-      } catch (error) {
-        showLoginError('Connection error. Please try again.');
+        old.rate_ = r.rate;
       }
-    }
-
-    function showLoginError(message) {
-      const errorDiv = document.getElementById('loginError');
-      document.getElementById('loginErrorMsg').textContent = message;
-      errorDiv.classList.remove('hidden');
-    }
-
-    async function loadCurrentUser() {
-      try {
-        const response = await fetch('/api/auth/me', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          currentUser = data.user;
-          document.getElementById('userName').textContent = currentUser.name;
-          document.getElementById('userRole').textContent = currentUser.role;
-          updateUIForRole();
-          showDashboard();
-        }
-      } catch (error) {
-        console.error('Error loading user:', error);
-      }
-    }
-
-    function updateUIForRole() {
-      const role = currentUser?.role || 'guest';
-      
-      document.querySelectorAll('[class*="show-"]').forEach(el => {
-        el.classList.remove('visible');
-        if (el.classList.contains(`show-${role}`)) {
-          el.classList.add('visible');
-        }
-      });
-    }
-
-    function handleLogout() {
-      localStorage.removeItem('token');
-      token = null;
-      currentUser = null;
-      document.getElementById('email').value = '';
-      document.getElementById('password').value = '';
-      showLoginPage();
-    }
-
-    // Page Navigation
-    function showPage(pageName, element) {
-      // Hide all pages
-      document.querySelectorAll('.page').forEach(page => {
-        page.classList.add('hidden');
-      });
-
-      // Update sidebar
-      document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
-        item.classList.remove('active');
-      });
-
-      // Show selected page
-      const pageMap = {
-        'dashboard': { page: 'dashboardPage', title: 'Dashboard', load: loadDashboardStats },
-        'rooms': { page: 'roomsPage', title: 'Room Management', load: loadRooms },
-        'bookings': { page: 'bookingsPage', title: 'Bookings', load: loadBookings },
-        'my-bookings': { page: 'myBookingsPage', title: 'My Bookings', load: loadMyBookings },
-        'search-rooms': { page: 'searchRoomsPage', title: 'Find Available Rooms', load: null },
-        'users': { page: 'usersPage', title: 'User Management', load: loadUsers }
-      };
-
-      const config = pageMap[pageName];
-      if (config) {
-        document.getElementById(config.page).classList.remove('hidden');
-        document.getElementById('pageTitle').textContent = config.title;
-        if (element) element.classList.add('active');
-        if (config.load) config.load();
-      }
-    }
-
-    // Dashboard
-    async function loadDashboardStats() {
-      try {
-        const response = await fetch('/api/users/stats/overview', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success) {
-            document.getElementById('totalUsers').textContent = data.data.totalUsers;
-            document.getElementById('totalRooms').textContent = data.data.totalRooms;
-            document.getElementById('totalBookings').textContent = data.data.totalBookings;
-            document.getElementById('confirmedBookings').textContent = data.data.confirmedBookings;
-            document.getElementById('totalRevenue').textContent = '$' + data.data.totalRevenue.toFixed(2);
-          }
-        }
-      } catch (error) {
-        console.error('Error loading stats:', error);
-      }
-    }
-
-    // Rooms Management
-    async function loadRooms() {
-      try {
-        const response = await fetch('/api/rooms', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        const tbody = document.querySelector('#roomsTable tbody');
-        tbody.innerHTML = '';
-
-        if (data.success) {
-          data.data.forEach(room => {
-            const statusBadge = {
-              'available': 'badge-success',
-              'occupied': 'badge-warning',
-              'maintenance': 'badge-danger'
-            }[room.status];
-
-            tbody.innerHTML += `
-              <tr>
-                <td>${room.room_number}</td>
-                <td>${room.type}</td>
-                <td>${room.capacity}</td>
-                <td>$${room.price_per_night}</td>
-                <td><span class="badge ${statusBadge}">${room.status}</span></td>
-                <td>
-                  <button class="btn btn-secondary btn-small" onclick="editRoom(${room.id})">Edit</button>
-                  <button class="btn btn-danger btn-small" onclick="deleteRoom(${room.id})">Delete</button>
-                </td>
-              </tr>
-            `;
-          });
-        }
-      } catch (error) {
-        console.error('Error loading rooms:', error);
-      }
-    }
-
-    async function saveRoom(e) {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const body = Object.fromEntries(formData);
-
-      try {
-        const method = currentEditId ? 'PUT' : 'POST';
-        const url = currentEditId ? `/api/rooms/${currentEditId}` : '/api/rooms';
-
-        const response = await fetch(url, {
-          method,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify(body)
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          closeModal('roomModal');
-          currentEditId = null;
-          e.target.reset();
-          loadRooms();
-        }
-      } catch (error) {
-        console.error('Error saving room:', error);
-      }
-    }
-
-    function openRoomModal() {
-      currentEditId = null;
-      document.getElementById('roomForm').reset();
-      document.querySelector('#roomModal .modal-title').textContent = 'Add Room';
-      openModal('roomModal');
-    }
-
-    function editRoom(id) {
-      currentEditId = id;
-      // Load room data and populate form
-      openModal('roomModal');
-      document.querySelector('#roomModal .modal-title').textContent = 'Edit Room';
-    }
-
-    async function deleteRoom(id) {
-      if (!confirm('Delete this room?')) return;
-
-      try {
-        const response = await fetch(`/api/rooms/${id}`, {
-          method: 'DELETE',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          loadRooms();
-        }
-      } catch (error) {
-        console.error('Error deleting room:', error);
-      }
-    }
-
-    // Bookings Management
-    async function loadBookings() {
-      try {
-        const response = await fetch('/api/bookings', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        const tbody = document.querySelector('#bookingsTable tbody');
-        tbody.innerHTML = '';
-
-        if (data.success) {
-          data.data.forEach(booking => {
-            const statusBadge = {
-              'pending': 'badge-warning',
-              'confirmed': 'badge-success',
-              'cancelled': 'badge-danger',
-              'completed': 'badge-info'
-            }[booking.status];
-
-            tbody.innerHTML += `
-              <tr>
-                <td>${booking.name}</td>
-                <td>${booking.room_number} (${booking.type})</td>
-                <td>${booking.check_in}</td>
-                <td>${booking.check_out}</td>
-                <td>$${booking.total_price}</td>
-                <td><span class="badge ${statusBadge}">${booking.status}</span></td>
-                <td>
-                  <button class="btn btn-secondary btn-small" onclick="editBooking(${booking.id})">Edit</button>
-                  <button class="btn btn-danger btn-small" onclick="deleteBooking(${booking.id})">Cancel</button>
-                </td>
-              </tr>
-            `;
-          });
-        }
-      } catch (error) {
-        console.error('Error loading bookings:', error);
-      }
-    }
-
-    async function loadMyBookings() {
-      try {
-        const response = await fetch('/api/bookings', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        const tbody = document.querySelector('#myBookingsTable tbody');
-        tbody.innerHTML = '';
-
-        if (data.success) {
-          data.data.forEach(booking => {
-            const statusBadge = {
-              'pending': 'badge-warning',
-              'confirmed': 'badge-success',
-              'cancelled': 'badge-danger',
-              'completed': 'badge-info'
-            }[booking.status];
-
-            tbody.innerHTML += `
-              <tr>
-                <td>${booking.room_number} (${booking.type})</td>
-                <td>${booking.check_in}</td>
-                <td>${booking.check_out}</td>
-                <td>$${booking.total_price}</td>
-                <td><span class="badge ${statusBadge}">${booking.status}</span></td>
-                <td>
-                  ${booking.status === 'pending' || booking.status === 'confirmed' ? 
-                    `<button class="btn btn-danger btn-small" onclick="deleteBooking(${booking.id})">Cancel</button>` : 
-                    '-'}
-                </td>
-              </tr>
-            `;
-          });
-        }
-      } catch (error) {
-        console.error('Error loading bookings:', error);
-      }
-    }
-
-    async function saveBooking(e) {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const body = Object.fromEntries(formData);
-
-      try {
-        const method = currentEditId ? 'PUT' : 'POST';
-        const url = currentEditId ? `/api/bookings/${currentEditId}` : '/api/bookings';
-
-        const response = await fetch(url, {
-          method,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify(body)
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          closeModal('bookingModal');
-          currentEditId = null;
-          e.target.reset();
-          loadBookings();
-        }
-      } catch (error) {
-        console.error('Error saving booking:', error);
-      }
-    }
-
-    function openBookingModal() {
-      currentEditId = null;
-      loadRoomSelect();
-      document.getElementById('bookingForm').reset();
-      openModal('bookingModal');
-    }
-
-    async function loadRoomSelect() {
-      try {
-        const response = await fetch('/api/rooms', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        const select = document.getElementById('bookingRoom');
-        select.innerHTML = '<option value="">Select Room</option>';
-
-        if (data.success) {
-          data.data.forEach(room => {
-            select.innerHTML += `<option value="${room.id}">${room.room_number} - ${room.type} ($${room.price_per_night})</option>`;
-          });
-        }
-      } catch (error) {
-        console.error('Error loading rooms:', error);
-      }
-    }
-
-    function editBooking(id) {
-      currentEditId = id;
-      openModal('bookingModal');
-      document.querySelector('#bookingModal .modal-title').textContent = 'Edit Booking';
-    }
-
-    async function deleteBooking(id) {
-      if (!confirm('Cancel this booking?')) return;
-
-      try {
-        const response = await fetch(`/api/bookings/${id}`, {
-          method: 'DELETE',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          loadMyBookings();
-          loadBookings();
-        }
-      } catch (error) {
-        console.error('Error cancelling booking:', error);
-      }
-    }
-
-    // Room Search (Guest)
-    async function searchRooms(e) {
-      e.preventDefault();
-      const checkIn = document.getElementById('searchCheckIn').value;
-      const checkOut = document.getElementById('searchCheckOut').value;
-      const type = document.getElementById('searchType').value;
-
-      try {
-        let url = `/api/rooms/available/search?check_in=${checkIn}&check_out=${checkOut}`;
-        if (type) url += `&type=${type}`;
-
-        const response = await fetch(url, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        const resultsDiv = document.getElementById('searchResults');
-        resultsDiv.innerHTML = '';
-
-        if (data.success && data.data.length > 0) {
-          resultsDiv.innerHTML = '<h3 style="margin-bottom: 1.5rem;">Available Rooms</h3>';
-          const grid = document.createElement('div');
-          grid.className = 'grid';
-
-          data.data.forEach(room => {
-            const checkInDate = new Date(checkIn);
-            const checkOutDate = new Date(checkOut);
-            const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
-            const total = nights * room.price_per_night;
-
-            grid.innerHTML += `
-              <div style="background: white; border: 1px solid var(--border); border-radius: 0.5rem; padding: 1.5rem;">
-                <h4 style="margin-bottom: 0.5rem;">Room ${room.room_number}</h4>
-                <p style="color: var(--gray-dark); margin-bottom: 1rem;">
-                  ${room.type.charAt(0).toUpperCase() + room.type.slice(1)} • Capacity: ${room.capacity}
-                </p>
-                <p style="margin-bottom: 0.5rem;"><strong>$${room.price_per_night}</strong> per night</p>
-                <p style="color: var(--gray-dark); font-size: 0.9rem; margin-bottom: 1rem;">Total for ${nights} nights: <strong>$${total}</strong></p>
-                <p style="color: var(--gray-dark); font-size: 0.9rem; margin-bottom: 1.5rem;">${room.description || 'No description'}</p>
-                <button class="btn btn-primary" onclick="bookRoom(${room.id}, '${checkIn}', '${checkOut}')">Book Room</button>
-              </div>
-            `;
-          });
-
-          resultsDiv.appendChild(grid);
-        } else {
-          resultsDiv.innerHTML = '<p style="color: var(--gray-dark);">No available rooms for the selected dates and criteria.</p>';
-        }
-      } catch (error) {
-        console.error('Error searching rooms:', error);
-      }
-    }
-
-    async function bookRoom(roomId, checkIn, checkOut) {
-      try {
-        const response = await fetch('/api/bookings', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            room_id: roomId,
-            check_in: checkIn,
-            check_out: checkOut
-          })
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          alert('Booking created successfully!');
-          showPage('my-bookings');
-          loadMyBookings();
-        } else {
-          alert('Error: ' + data.message);
-        }
-      } catch (error) {
-        console.error('Error booking room:', error);
-      }
-    }
-
-    // Users Management
-    async function loadUsers() {
-      try {
-        const response = await fetch('/api/users', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        const tbody = document.querySelector('#usersTable tbody');
-        tbody.innerHTML = '';
-
-        if (data.success) {
-          data.data.forEach(user => {
-            const date = new Date(user.created_at).toLocaleDateString();
-            tbody.innerHTML += `
-              <tr>
-                <td>${user.name}</td>
-                <td>${user.email}</td>
-                <td><span class="badge badge-info">${user.role}</span></td>
-                <td>${date}</td>
-                <td>
-                  <button class="btn btn-secondary btn-small" onclick="editUser(${user.id})">Edit</button>
-                  <button class="btn btn-danger btn-small" onclick="deleteUser(${user.id})">Delete</button>
-                </td>
-              </tr>
-            `;
-          });
-        }
-      } catch (error) {
-        console.error('Error loading users:', error);
-      }
-    }
-
-    async function saveUser(e) {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const body = Object.fromEntries(formData);
-
-      try {
-        const method = currentEditId ? 'PUT' : 'POST';
-        const url = currentEditId ? `/api/users/${currentEditId}` : '/api/auth/register';
-
-        const response = await fetch(url, {
-          method,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify(body)
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          closeModal('userModal');
-          currentEditId = null;
-          e.target.reset();
-          loadUsers();
-        }
-      } catch (error) {
-        console.error('Error saving user:', error);
-      }
-    }
-
-    function openUserModal() {
-      currentEditId = null;
-      document.getElementById('userForm').reset();
-      document.querySelector('#userModal .modal-title').textContent = 'Add User';
-      openModal('userModal');
-    }
-
-    function editUser(id) {
-      currentEditId = id;
-      openModal('userModal');
-      document.querySelector('#userModal .modal-title').textContent = 'Edit User';
-    }
-
-    async function deleteUser(id) {
-      if (id === currentUser.id) {
-        alert('Cannot delete your own account');
-        return;
-      }
-
-      if (!confirm('Delete this user?')) return;
-
-      try {
-        const response = await fetch(`/api/users/${id}`, {
-          method: 'DELETE',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          loadUsers();
-        }
-      } catch (error) {
-        console.error('Error deleting user:', error);
-      }
-    }
-
-    // Modal Functions
-    function openModal(modalId) {
-      document.getElementById(modalId).classList.add('active');
-    }
-
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove('active');
-    }
-
-    // Close modal on outside click
-    document.addEventListener('click', (e) => {
-      if (e.target.classList.contains('modal')) {
-        e.target.classList.remove('active');
-      }
-    });
-  </script>
+      Object.assign(old, data);
+    } else db.bookings.push({id:newId('B'), ...data, status:'Booked', paid:0, extras:[], rate_:r.rate});
+  });
+  const f = $('mform');
+  const refresh = () => {
+    const from = f.in.value, to = f.out.value, n = +f.people.value, keep = f.room.value || b.room;
+    const free = from && to && to > from ? db.rooms.filter(r => r.cap >= n && isFree(r.no, from, to, old && old.id)) : [];
+    f.room.innerHTML = free.length ? opts(free.map(r=>[r.no, `${r.no} · ${r.type} · ${money(r.rate)}/night`]), keep) : '<option value="">No rooms available</option>';
+    const r = room(f.room.value);
+    if (!r) return $('quote').textContent = '';
+    const rate = old && old.room === r.no ? old.rate_ : r.rate;
+    $('quote').textContent = `${nights(from,to)} night(s) · estimated ${money(nights(from,to)*rate*(1+db.tax/100))} incl. tax`;
+  };
+  f.oninput = refresh; refresh();
+}
+function checkIn(id){
+  const b = booking(id), r = room(b.room), t = today();
+  if (t < b.in || t >= b.out) return toast('Check-in is only possible during the booked dates');
+  if (inHouse(r.no)) return toast('Room is still occupied');
+  if (r.maint || !r.clean) return toast('Room is not ready. Check Housekeeping or change the room');
+  b.status = 'Checked-in'; done('Guest checked in');
+}
+function checkOut(id){
+  const b = booking(id), t = today();
+  const out = t > b.in ? t : addDays(b.in,1);
+  const due = bill({...b, out}).due;
+  if (!confirm(`Check out room ${b.room}? Check-out date: ${out}. Balance: ${money(due)}`)) return;
+  b.out = out; b.status = 'Checked-out'; room(b.room).clean = false;
+  done('Checked out. Room sent to housekeeping');
+}
+function cancelBooking(id){
+  if (!confirm('Cancel this booking?')) return;
+  booking(id).status = 'Cancelled'; done('Booking cancelled');
+}
+function bookingActions(b){
+  let h = '';
+  if (me.role !== 'guest') {
+    if (b.status === 'Booked') h += btn('Check in', `checkIn('${b.id}')`, 'green');
+    if (b.status === 'Checked-in') h += btn('Check out', `checkOut('${b.id}')`);
+    if (active(b)) h += btn('Edit / Move', `bookingForm({id:'${b.id}'})`, 'alt');
+  }
+  if (b.status === 'Booked') h += btn('Cancel', `cancelBooking('${b.id}')`, 'red');
+  return h + btn('Bill', `invoice('${b.id}')`, 'alt');
+}
+const bookingTable = list => table(['ID','Guest','Room','Check-in','Check-out','Status','Actions'],
+  list.map(b => [b.id, esc(guest(b.guest).name), b.room, b.in, b.out, tag(b.status), bookingActions(b)]));
+
+/* ---------- Billing ---------- */
+function invoice(id){
+  const b = booking(id), x = bill(b), cancelled = b.status === 'Cancelled';
+  openModal(`<h3>Invoice ${b.id}</h3><p>${esc(guest(b.guest).name)} · Room ${b.room} · ${b.in} to ${b.out}</p><br>
+  ${cancelled ? `<p>Booking cancelled. Amount received: ${money(b.paid)}</p>` : table(['Item','Amount'], [
+    [`Room (${x.n} night(s) × ${money(b.rate_)})`, money(x.stay)],
+    ...b.extras.map(e => [esc(e.name), money(e.amt)]),
+    [`Tax (${db.tax}%)`, money(x.tax)],
+    ['<b>Total</b>', `<b>${money(x.total)}</b>`],
+    ['Paid', money(b.paid)],
+    ['<b>Balance</b>', `<b>${money(x.due)}</b>`]
+  ])}
+  <div class="actions">
+    ${me.role !== 'guest' && !cancelled ? btn('Add charge', `chargeForm('${id}')`, 'alt') + (x.due > 0 ? btn('Record payment', `payForm('${id}')`, 'green') : '') : ''}
+    ${btn('Print', 'window.print()')}${btn('Close', 'closeModal()', 'alt')}
+  </div>`);
+}
+function chargeForm(id){
+  formModal('Add charge', field('name','Description','','text','required') + field('amt','Amount (₹)','','number','required min="1"'),
+    v => { booking(id).extras.push({name:v.name, amt:+v.amt}); });
+}
+function payForm(id){
+  const due = bill(booking(id)).due;
+  formModal('Record payment', field('amt','Amount (₹)',due,'number',`required min="1" max="${due}"`), v => { booking(id).paid += +v.amt; });
+}
+
+/* ---------- Other forms ---------- */
+function guestForm(id){
+  const g = db.guests.find(x => x.id === id) || {};
+  formModal(id ? 'Edit guest' : 'Add guest',
+    field('name','Full name',g.name,'text','required') + field('phone','Phone',g.phone,'tel','required') + field('email','Email',g.email,'email') + field('idno','ID proof number',g.idno),
+    v => { if (id) Object.assign(g, v); else db.guests.push({id:newId('G'), ...v}); });
+}
+function roomForm(no){
+  const r = room(no) || {type:'Double', cap:2, rate:2800, floor:1};
+  formModal(no ? 'Edit room ' + no : 'Add room', `<div class="grid2">
+    ${field('no','Room number',r.no,'text', no ? 'readonly' : 'required pattern="[0-9A-Za-z\\-]+"')}
+    ${field('floor','Floor',r.floor,'number','required min="0"')}
+    ${select('type','Type',['Single','Double','Deluxe','Suite'],r.type)}
+    ${field('cap','Capacity',r.cap,'number','required min="1" max="4"')}
+    ${field('rate','Rate per night (₹)',r.rate,'number','required min="1"')}
+    ${select('maint','Maintenance',[['no','No'],['yes','Yes']], r.maint ? 'yes' : 'no')}</div>`,
+  v => {
+    const data = {no:v.no.trim(), floor:+v.floor, type:v.type, cap:+v.cap, rate:+v.rate, maint:v.maint === 'yes'};
+    if (!no && room(data.no)) return 'That room number already exists';
+    if (data.maint && db.bookings.some(b => b.room === no && active(b))) return 'Move or cancel its bookings first';
+    if (no) Object.assign(r, data); else db.rooms.push({...data, clean:true});
+  });
+}
+function roomInfo(no){
+  const r = room(no), cur = inHouse(no);
+  const list = db.bookings.filter(b => b.room === no && active(b));
+  openModal(`<h3>Room ${no} · ${r.type}</h3><p>${tag(roomStatus(r))} · Floor ${r.floor} · up to ${r.cap} · ${money(r.rate)}/night</p><br>
+    ${list.map(b => `<p>${b.id}: ${esc(guest(b.guest).name)}, ${b.in} to ${b.out} ${tag(b.status)}</p>`).join('') || '<p>No upcoming bookings.</p>'}
+    <div class="actions">
+      ${!r.maint ? btn('Allocate', `bookingForm({room:'${no}'})`) : ''}
+      ${cur ? btn('Check out', `closeModal();checkOut('${cur.id}')`, 'red') : ''}
+      ${!r.clean ? btn('Mark clean', `closeModal();setClean('${no}',true)`, 'green') : ''}
+      ${!cur ? btn(r.maint ? 'End maintenance' : 'Set maintenance', `toggleMaint('${no}')`, 'alt') : ''}
+      ${r.clean && !cur ? btn('Mark dirty', `closeModal();setClean('${no}',false)`, 'alt') : ''}
+      ${me.role === 'admin' ? btn('Edit room', `roomForm('${no}')`, 'alt') : ''}
+      ${btn('Close', 'closeModal()', 'alt')}
+    </div>`);
+}
+function setClean(no, val){ room(no).clean = val; done(`Room ${no} marked ${val ? 'clean' : 'dirty'}`); }
+function toggleMaint(no){
+  const r = room(no);
+  if (!r.maint && db.bookings.some(b => b.room === no && active(b))) return toast('Move or cancel its bookings first');
+  r.maint = !r.maint; closeModal(); done('Room status updated');
+}
+function requestForm(){
+  const list = me.role === 'guest' ? mine().filter(b => b.status === 'Checked-in').map(b => b.room) : db.rooms.map(r => r.no);
+  if (!list.length) return toast('Service requests open after check-in');
+  formModal('New service request',
+    select('room','Room',list) + select('type','Service',['Room Service','Laundry','Housekeeping','Maintenance','Other']) + field('note','Details','','text','required'),
+    v => { db.requests.push({id:newId('S'), ...v, status:'Open', date:today(), by: me.gid || null}); });
+}
+function closeRequest(id){ db.requests.find(r => r.id === id).status = 'Done'; done('Request completed'); }
+function staffForm(){
+  formModal('Add staff member', field('name','Name','','text','required') + select('role','Role',['Receptionist','Housekeeping','Manager','Chef','Security']) + select('shift','Shift',['Morning','Evening','Night']),
+    v => { db.staff.push({id:newId('E'), ...v}); });
+}
+function removeStaff(id){ if (confirm('Remove this staff member?')) { db.staff = db.staff.filter(s => s.id !== id); done('Removed'); } }
+
+/* ---------- Pages ---------- */
+let roomFilter = {type:'All', status:'All'}, calStart = today();
+function drawRooms(){
+  const list = db.rooms.filter(r => (roomFilter.type === 'All' || r.type === roomFilter.type) && (roomFilter.status === 'All' || roomStatus(r) === roomFilter.status));
+  $('roomGrid').innerHTML = list.map(r => `<div class="room ${roomStatus(r)}" onclick="roomInfo('${r.no}')"><strong>${r.no}</strong>${r.type}<br>${money(r.rate)}<br><b>${roomStatus(r)}</b></div>`).join('') || '<p>No rooms match.</p>';
+}
+function moveCal(n){ calStart = n ? addDays(calStart,n) : today(); render(); }
+const PAGES = {
+  'Dashboard'(){
+    const t = today(), count = s => db.rooms.filter(r => roomStatus(r) === s).length;
+    const arrivals = db.bookings.filter(b => b.status === 'Booked' && b.in <= t);
+    const departures = db.bookings.filter(b => b.status === 'Checked-in' && b.out <= t);
+    body(`<div class="cards">${stat('Total rooms', db.rooms.length)}${stat('Available', count('Available'))}${stat('Occupied', count('Occupied'))}${stat('Occupancy', Math.round(count('Occupied') / (db.rooms.length || 1) * 100) + '%')}${stat('Open requests', db.requests.filter(r => r.status === 'Open').length)}</div>
+      <p style="margin-bottom:14px">${btn('+ New booking','bookingForm()')}${btn('+ Add guest','guestForm()','alt')}</p>
+      ${panel('Arrivals due', bookingTable(arrivals))}${panel('Departures due', bookingTable(departures))}`);
+  },
+  'Room Allocation'(){
+    const days = [...Array(14)].map((_,i) => addDays(calStart,i));
+    const rows = db.rooms.map(r => `<tr><th>${r.no}<br><small>${r.type}</small></th>${days.map(d => {
+      const b = db.bookings.find(x => x.room === r.no && active(x) && x.in <= d && endOf(x) > d);
+      if (b) return `<td class="${b.status === 'Checked-in' ? 'in' : 'busy'}" title="${esc(guest(b.guest).name)} (${b.in} to ${b.out})" onclick="bookingForm({id:'${b.id}'})">${esc(guest(b.guest).name.split(' ')[0])}</td>`;
+      if (r.maint) return '<td class="off">Repair</td>';
+      return d < today() ? '<td></td>' : `<td class="free" onclick="bookingForm({room:'${r.no}',in:'${d}'})">+</td>`;
+    }).join('')}</tr>`).join('');
+    body(`<div class="filters">${btn('◀ Previous week','moveCal(-7)','alt')}${btn('Today','moveCal(0)','alt')}${btn('Next week ▶','moveCal(7)','alt')}${btn('+ Allocate room','bookingForm()')}</div>
+      <p style="margin-bottom:10px">Click <b>+</b> to allocate a room. Click a name to change dates or move rooms. Blue = booked, red = checked in, yellow = maintenance.</p>
+      <div class="panel"><table class="cal"><tr><th>Room</th>${days.map(d => `<th>${new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</th>`).join('')}</tr>${rows}</table></div>`);
+  },
+  'Rooms'(){
+    body(`<div class="filters">
+      <select onchange="roomFilter.type=this.value;drawRooms()">${opts([['All','All types'],'Single','Double','Deluxe','Suite'], roomFilter.type)}</select>
+      <select onchange="roomFilter.status=this.value;drawRooms()">${opts([['All','All statuses'],'Available','Reserved','Occupied','Cleaning','Maintenance'], roomFilter.status)}</select>
+      ${me.role === 'admin' ? btn('+ Add room','roomForm()') : ''}</div><div class="rooms" id="roomGrid"></div>`);
+    drawRooms();
+  },
+  'Bookings'(){
+    body(`<div class="filters"><input placeholder="Search guest, room or ID" oninput="searchBookings(this.value)">${btn('+ New booking','bookingForm()')}</div><div class="panel" id="list"></div>`);
+    searchBookings('');
+  },
+  'Guests'(){
+    body(`<p style="margin-bottom:14px">${btn('+ Add guest','guestForm()')}</p>` + panel('Guest directory', table(['Name','Phone','Email','ID proof','Stays',''],
+      db.guests.map(g => [esc(g.name), esc(g.phone), esc(g.email), esc(g.idno), db.bookings.filter(b => b.guest === g.id && b.status !== 'Cancelled').length, btn('Edit', `guestForm('${g.id}')`, 'alt')]))));
+  },
+  'Housekeeping'(){
+    body(panel('Room cleaning', table(['Room','Type','Room status','Cleanliness','Action'],
+      [...db.rooms].sort((a,b) => a.clean - b.clean).map(r => [r.no, r.type, tag(roomStatus(r)), tag(r.clean ? 'Clean' : 'Dirty'), btn(r.clean ? 'Mark dirty' : 'Mark clean', `setClean('${r.no}',${!r.clean})`, r.clean ? 'alt' : 'green')]))));
+  },
+  'Services'(){
+    const list = db.requests.filter(r => me.role !== 'guest' || r.by === me.gid);
+    body(`<p style="margin-bottom:14px">${btn('+ New request','requestForm()')}</p>` + panel('Service requests', table(['Date','Room','Service','Details','Status',''],
+      list.map(r => [r.date, r.room, r.type, esc(r.note), tag(r.status), me.role !== 'guest' && r.status === 'Open' ? btn('Mark done', `closeRequest('${r.id}')`, 'green') : '']))));
+  },
+  'Billing'(){
+    body(panel('Invoices', table(['Booking','Guest','Total','Paid','Balance','Status',''],
+      mine().filter(b => b.status !== 'Cancelled').map(b => { const x = bill(b); return [b.id, esc(guest(b.guest).name), money(x.total), money(b.paid), money(x.due), tag(x.due > 0 ? 'Due' : 'Paid'), btn('View', `invoice('${b.id}')`, 'alt')]; }))));
+  },
+  'Staff'(){
+    body(`<p style="margin-bottom:14px">${btn('+ Add staff','staffForm()')}</p>` + panel('Staff and shifts', table(['Name','Role','Shift',''],
+      db.staff.map(s => [esc(s.name), s.role, s.shift, btn('Remove', `removeStaff('${s.id}')`, 'red')]))));
+  },
+  'Reports'(){
+    const live = db.bookings.filter(b => b.status !== 'Cancelled');
+    const sum = f => live.reduce((s,b) => s + f(b), 0);
+    const types = ['Single','Double','Deluxe','Suite'].map(t => [t, live.filter(b => room(b.room).type === t).length]);
+    const max = Math.max(1, ...types.map(t => t[1]));
+    body(`<div class="cards">${stat('Billed value', money(sum(b => bill(b).total)))}${stat('Collected', money(db.bookings.reduce((s,b) => s + b.paid, 0)))}${stat('Outstanding', money(sum(b => Math.max(0, bill(b).due))))}${stat('Cancelled', db.bookings.length - live.length)}</div>
+      ${panel('Bookings by room type', types.map(([t,n]) => `<p style="margin:10px 0 4px">${t}: ${n}</p><div class="bar" style="width:${n/max*100}%"></div>`).join(''))}`);
+  },
+  'Settings'(){
+    body(panel('Tax', `<input type="number" min="0" max="50" value="${db.tax}" style="max-width:150px" onchange="setTax(this.value)"> % applied to all bills`) +
+      panel('Data', btn('Download backup','backup()') + btn('Reset demo data','resetData()','red')));
+  },
+  'My Stay'(){
+    body(`<p style="margin-bottom:14px">${btn('Book a room',"go('Room Catalogue')")}</p>` + panel('My bookings', bookingTable(mine())));
+  },
+  'Room Catalogue'(){
+    body(`<div class="panel"><h3>Check availability</h3><div class="grid2">
+      ${field('from','Check-in',search.in,'date',`id="sIn" min="${today()}" onchange="search.in=this.value;drawCatalogue()"`)}
+      ${field('to','Check-out',search.out,'date',`id="sOut" onchange="search.out=this.value;drawCatalogue()"`)}
+      ${field('n','Number of people',search.people,'number','min="1" max="4" onchange="search.people=+this.value;drawCatalogue()"')}
+      </div></div><div class="cards" id="catalogue"></div>`);
+    drawCatalogue();
+  },
+  'Users'(){
+    body(`<p style="margin-bottom:14px">${btn('+ Add user','userForm()')}</p>` + panel('User accounts', table(['Name','Email','Role',''],
+      Object.entries(db.users).map(([email,u]) => [esc(u.name), esc(email), tag(u.role),
+        btn('Edit', `userForm('${esc(email)}')`, 'alt') + (email === me.email ? '' : btn('Delete', `removeUser('${esc(email)}')`, 'red'))]))));
+  }
+};
+let search = {in:today(), out:addDays(today(),1), people:1};
+const ABOUT = {Single:'Cosy room with one single bed', Double:'One double bed for two', Deluxe:'Larger room with extra seating', Suite:'Separate living area and bedroom'};
+function drawCatalogue(){
+  const ok = search.in >= today() && search.out > search.in;
+  $('catalogue').innerHTML = ok ? Object.keys(ABOUT).map(type => {
+    const all = db.rooms.filter(r => r.type === type);
+    if (!all.length) return '';
+    const free = all.filter(r => r.cap >= search.people && isFree(r.no, search.in, search.out)).sort((a,b) => a.rate - b.rate);
+    const r = free[0] || all[0];
+    return `<div class="card"><h3>${type}</h3><p>${ABOUT[type]}. Up to ${r.cap} guest(s).</p><b class="big">${money(r.rate)}</b>per night
+      <p style="margin:10px 0">${tag(free.length ? 'Available' : 'Occupied').replace(/>[^<]*</, `>${free.length ? free.length + ' available' : 'Not available'}<`)}</p>
+      ${free.length ? btn('Book now', `bookingForm({room:'${r.no}',in:search.in,out:search.out,people:search.people})`) : ''}</div>`;
+  }).join('') : '<p>Choose a check-in date from today and a later check-out date.</p>';
+}
+function userForm(email){
+  const u = db.users[email] || {name:'', role:'staff', pass:''};
+  const self = email === me.email;
+  formModal(email ? 'Edit user' : 'Add user',
+    field('name','Name',u.name,'text','required') + field('email','Email',email || '','email', email ? 'readonly' : 'required') +
+    field('pass', email ? 'New password (leave blank to keep)' : 'Password', '', 'password', email ? 'minlength="6"' : 'required minlength="6"') +
+    select('role','Role', self ? ['admin'] : ['guest','staff','admin'], u.role),
+  v => {
+    const key = email || v.email.trim().toLowerCase();
+    if (!email && db.users[key]) return 'That email already has an account';
+    if (/['"\\<>&]/.test(key)) return 'Email has unsupported characters';
+    db.users[key] = {name:v.name, role:v.role, pass:v.pass || u.pass};
+    if (self) Object.assign(me, db.users[key]);
+  });
+}
+function removeUser(email){ if (confirm('Delete this account?')) { delete db.users[email]; done('Account deleted'); } }
+function searchBookings(q){
+  q = q.toLowerCase();
+  $('list').innerHTML = bookingTable(db.bookings.filter(b => `${b.id} ${b.room} ${guest(b.guest).name}`.toLowerCase().includes(q)).reverse());
+}
+function setTax(v){ db.tax = Math.min(50, Math.max(0, +v || 0)); done('Tax updated'); }
+function backup(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)], {type:'application/json'}));
+  a.download = 'hotelhub-backup.json'; a.click();
+}
+function resetData(){ if (confirm('Erase all changes and restore demo data?')) { db = seed(); db.users = defaultUsers(); done('Demo data restored'); } }
+</script>
 </body>
 </html>
